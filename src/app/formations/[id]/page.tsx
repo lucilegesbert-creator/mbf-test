@@ -46,7 +46,15 @@ export default async function FormationDetail({
       <Link href="/formations" className="text-sm text-brown-soft">
         ← Formations
       </Link>
-      <h1 className="mb-4 mt-2 text-2xl font-semibold">{t.name}</h1>
+      <div className="mb-4 mt-2 flex items-start justify-between gap-3">
+        <h1 className="text-2xl font-semibold">{t.name}</h1>
+        <Link
+          href={`/formations/${t.id}/modifier`}
+          className="shrink-0 rounded-lg border border-terracotta px-3 py-2 text-sm font-medium text-terracotta"
+        >
+          Modifier
+        </Link>
+      </div>
       <dl className="grid gap-3 rounded-xl bg-beige p-4">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4 text-sm">
