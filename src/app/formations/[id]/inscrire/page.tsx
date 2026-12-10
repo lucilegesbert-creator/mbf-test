@@ -40,6 +40,8 @@ export default async function Inscrire({
     .order("last_name")
     .order("first_name");
 
+  const today = new Date().toISOString().slice(0, 10);
+
   return (
     <main className="mx-auto max-w-xl p-4">
       <Link href={`/formations/${id}`} className="text-sm text-brown-soft">
@@ -51,7 +53,7 @@ export default async function Inscrire({
         <p className="mb-4 rounded-lg bg-beige p-3 text-sm text-terracotta-dark">
           {erreur === "doublon"
             ? "Cet élève est déjà inscrit à cette formation."
-            : "Enregistrement impossible. Vérifiez l'élève et le prix (ex. 1200 ou 1200,50)."}
+            : "Enregistrement impossible. Vérifiez l'élève, le prix (ex. 1500 ou 1500,50) et l'acompte, qui doit être inférieur au prix et accompagné d'une date."}
         </p>
       )}
 
@@ -83,10 +85,30 @@ export default async function Inscrire({
               name="price"
               required
               inputMode="decimal"
-              placeholder="1200"
+              placeholder="1500"
               className={field}
             />
           </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="grid gap-1 text-sm">
+              Acompte ({t.currency})
+              <input
+                name="deposit"
+                inputMode="decimal"
+                placeholder="600"
+                className={field}
+              />
+            </label>
+            <label className="grid gap-1 text-sm">
+              Date de l&apos;acompte
+              <input
+                name="deposit_date"
+                type="date"
+                defaultValue={today}
+                className={field}
+              />
+            </label>
+          </div>
           <label className="grid gap-1 text-sm">
             Statut
             <select name="status" defaultValue="confirme" className={field}>
