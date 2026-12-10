@@ -209,7 +209,7 @@ export default async function Inscription({
           </form>
 
           <h2 className="mb-1 mt-8 text-lg font-semibold">
-            Découper en échéances égales
+            Découper le solde en échéances égales
           </h2>
           <p className="mb-3 text-sm text-brown-soft">
             Remplace l&apos;échéancier actuel. Impossible si un paiement existe
