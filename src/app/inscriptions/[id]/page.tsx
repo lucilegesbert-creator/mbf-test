@@ -33,7 +33,7 @@ const BADGE: Record<string, string> = {
 const ERREURS: Record<string, string> = {
   "1": "Enregistrement impossible. Vérifiez la date et le montant.",
   "2": "Cette échéance ne peut pas être supprimée (elle a déjà des paiements).",
-  "3": "Découpage impossible : des paiements existent déjà sur cette inscription.",
+  "3": "Rien à découper : l'acompte et les paiements couvrent déjà le prix convenu.",
 };
 
 export default async function Inscription({
@@ -212,8 +212,7 @@ export default async function Inscription({
             Découper le solde en échéances égales
           </h2>
           <p className="mb-3 text-sm text-brown-soft">
-            Remplace l&apos;échéancier actuel. Impossible si un paiement existe
-            déjà.
+            Répartit le solde restant. L&apos;échéance « Acompte » et les échéances déjà payées sont conservées.
           </p>
           <form action={splitInstallments.bind(null, id)} className="grid gap-3">
             <div className="grid grid-cols-3 gap-3">
