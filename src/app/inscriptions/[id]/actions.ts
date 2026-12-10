@@ -81,47 +81,45 @@ export async function splitInstallments(
   const n = Number(formData.get("count"));
   const first = String(formData.get("first_date") ?? "");
   const step = Number(formData.get("months")) || 1;
-  const price = e.agreed_price_cents;
-  const base = Math.floor(price / (n || 1));
-  if (
-    e.status === "annule" ||
-    !Number.isInteger(n) ||
-    n < 1 ||
-    n > 24 ||
-    !first ||
-    base < 1
-  ) {
+  if (e.status === "annule" || !Number.isInteger(n) || n < 1 || n > 24 || !first) {
     redirect(`/inscriptions/${enrollmentId}?erreur=1`);
   }
 
-  const { data: old } = await supabase
+  const { data: inst } = await supabase
     .from("installment_status")
-    .select("installment_id, paid_cents")
+    .select("installment_id, label, amount_cents, paid_cents, status")
     .eq("enrollment_id", enrollmentId);
-  const oldRows = old ?? [];
-  if (oldRows.some((r) => r.paid_cents > 0)) {
+  const rows = (inst ?? []).filter((r) => r.status !== "annulee");
+  const isKept = (r: { label: string | null; paid_cents: number }) =>
+    r.paid_cents > 0 || r.label === "Acompte";
+  const kept = rows.filter(isKept);
+  const toDelete = rows.filter((r) => !isKept(r));
+  const keptTotal = kept.reduce((sum, r) => sum + r.amount_cents, 0);
+  const remaining = e.agreed_price_cents - keptTotal;
+  const base = Math.floor(remaining / n);
+  if (remaining <= 0 || base < 1) {
     redirect(`/inscriptions/${enrollmentId}?erreur=3`);
   }
 
-  const rows = Array.from({ length: n }, (_, i) => ({
+  const newRows = Array.from({ length: n }, (_, i) => ({
     workspace_id: e.workspace_id,
     enrollment_id: enrollmentId,
     label: `Échéance ${i + 1}/${n}`,
     due_date: addMonths(first, i * step),
-    amount_cents: i === n - 1 ? price - base * (n - 1) : base,
+    amount_cents: i === n - 1 ? remaining - base * (n - 1) : base,
   }));
-  const { error } = await supabase.from("installments").insert(rows);
+  const { error } = await supabase.from("installments").insert(newRows);
   if (error) {
     redirect(`/inscriptions/${enrollmentId}?erreur=1`);
   }
 
-  if (oldRows.length > 0) {
+  if (toDelete.length > 0) {
     await supabase
       .from("installments")
       .delete()
       .in(
         "id",
-        oldRows.map((r) => r.installment_id)
+        toDelete.map((r) => r.installment_id)
       );
   }
   revalidatePath(`/inscriptions/${enrollmentId}`);
