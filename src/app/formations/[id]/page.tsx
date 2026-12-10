@@ -123,7 +123,12 @@ export default async function FormationDetail({
                   En retard : {formatMoney(b.overdue_cents, b.currency)}
                 </p>
               )}
-            </li>
+                          <Link
+                href={`/inscriptions/${b.enrollment_id}`}
+                className="mt-2 inline-block text-sm font-medium text-terracotta"
+              >
+                Voir l&apos;échéancier
+              </Link></li>
           ))}
         </ul>
       )}
