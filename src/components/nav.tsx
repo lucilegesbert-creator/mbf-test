@@ -8,7 +8,7 @@ type Item = { href: string; label: string; ready: boolean };
 const items: Item[] = [
   { href: "/", label: "Accueil", ready: true },
   { href: "/formations", label: "Formations", ready: true },
-  { href: "/eleves", label: "Élèves", ready: false },
+  { href: "/eleves", label: "Élèves", ready: true },
   { href: "/reglages", label: "Réglages", ready: false },
 ];
 
