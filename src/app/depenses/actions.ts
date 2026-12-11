@@ -72,7 +72,7 @@ export async function createExpense(formData: FormData) {
     vendor: vendor || null,
   };
 
-  let rows;
+  let rows: Record<string, string | number | null>[];
   if (split) {
     const group = crypto.randomUUID();
     const note = (n: number) =>
