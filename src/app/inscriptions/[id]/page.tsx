@@ -134,6 +134,14 @@ export default async function Inscription({
         </p>
       )}
 
+            {!cancelled && (
+        <Link
+          href={`/inscriptions/${id}/paiement`}
+          className="mt-6 block rounded-lg bg-terracotta px-4 py-3 text-center text-base font-medium text-cream"
+        >
+          + Enregistrer un paiement
+        </Link>
+      )}
       <h2 className="mb-3 mt-8 text-lg font-semibold">Échéancier</h2>
       {!installments || installments.length === 0 ? (
         <p className="rounded-xl bg-beige p-6 text-center text-sm text-brown-soft">
