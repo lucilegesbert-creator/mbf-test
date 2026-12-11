@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type Item = { href: string; label: string; ready: boolean };
+type Item = { href: string; label: string };
 
 const items: Item[] = [
-  { href: "/", label: "Accueil", ready: true },
-  { href: "/formations", label: "Formations", ready: true },
-  { href: "/eleves", label: "Élèves", ready: true },
-    { href: "/depenses", label: "Dépenses", ready: true },
+  { href: "/", label: "Accueil" },
+  { href: "/formations", label: "Formations" },
+  { href: "/eleves", label: "Élèves" },
+  { href: "/depenses", label: "Dépenses" },
 ];
 
 export default function Nav() {
@@ -17,23 +17,16 @@ export default function Nav() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
-  const mobileItem = (it: Item) =>
-    it.ready ? (
-      <Link
-        href={it.href}
-        className={`flex h-14 items-center justify-center text-xs font-medium ${
-          isActive(it.href)
-            ? "text-terracotta"
-            : "text-brown-soft"
-        }`}
-      >
-        {it.label}
-      </Link>
-    ) : (
-      <span className="flex h-14 items-center justify-center text-xs text-brown-soft opacity-40">
-        {it.label}
-      </span>
-    );
+  const mobileItem = (it: Item) => (
+    <Link
+      href={it.href}
+      className={`flex h-14 items-center justify-center text-xs font-medium ${
+        isActive(it.href) ? "text-terracotta" : "text-brown-soft"
+      }`}
+    >
+      {it.label}
+    </Link>
+  );
 
   return (
     <>
@@ -45,12 +38,13 @@ export default function Nav() {
           <li>{mobileItem(items[0])}</li>
           <li>{mobileItem(items[1])}</li>
           <li className="flex justify-center">
-            <span
-              aria-disabled="true"
-              className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-terracotta text-3xl text-cream opacity-50 shadow"
+            <Link
+              href="/nouvelle"
+              aria-label="Nouvelle opération"
+              className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-terracotta text-3xl text-cream shadow"
             >
               +
-            </span>
+            </Link>
           </li>
           <li>{mobileItem(items[2])}</li>
           <li>{mobileItem(items[3])}</li>
@@ -59,31 +53,25 @@ export default function Nav() {
 
       <aside className="hidden border-r border-sand bg-beige p-5 md:fixed md:inset-y-0 md:left-0 md:flex md:w-56 md:flex-col">
         <p className="mb-6 text-lg font-semibold text-brown">My Business Finance</p>
-        <span
-          aria-disabled="true"
-          className="mb-6 rounded-lg bg-terracotta px-4 py-2 text-center text-sm font-medium text-cream opacity-50"
+        <Link
+          href="/nouvelle"
+          className="mb-6 rounded-lg bg-terracotta px-4 py-2 text-center text-sm font-medium text-cream"
         >
           + Nouvelle opération
-        </span>
+        </Link>
         <ul className="grid gap-1">
           {items.map((it) => (
             <li key={it.href}>
-              {it.ready ? (
-                <Link
-                  href={it.href}
-                  className={`block rounded-lg px-3 py-2 text-sm ${
-                    isActive(it.href)
-                      ? "bg-sand font-medium text-brown"
-                      : "text-brown-soft hover:bg-sand"
-                  }`}
-                >
-                  {it.label}
-                </Link>
-              ) : (
-                <span className="block px-3 py-2 text-sm text-brown-soft opacity-40">
-                  {it.label}
-                </span>
-              )}
+              <Link
+                href={it.href}
+                className={`block rounded-lg px-3 py-2 text-sm ${
+                  isActive(it.href)
+                    ? "bg-sand font-medium text-brown"
+                    : "text-brown-soft hover:bg-sand"
+                }`}
+              >
+                {it.label}
+              </Link>
             </li>
           ))}
         </ul>
