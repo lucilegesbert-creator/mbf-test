@@ -174,6 +174,19 @@ export default async function NouvelleDepense({
           <input name="due_date" type="date" className={field} />
         </label>
 
+               <label className="grid gap-1 text-sm">
+          Dont déjà payé (si paiement en 2 fois)
+          <input
+            name="paid_part"
+            inputMode="decimal"
+            placeholder="200"
+            className={field}
+          />
+          <span className="text-xs text-brown-soft">
+            À utiliser avec « À payer » : le montant ci-dessus est le total, le
+            reste sera à payer à l&apos;échéance.
+          </span>
+        </label>
         <label className="grid gap-1 text-sm">
           Fournisseur
           <input name="vendor" className={field} />
