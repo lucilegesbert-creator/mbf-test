@@ -15,6 +15,8 @@ export async function createExpense(formData: FormData) {
   }
 
   const amount = parseCents(String(formData.get("amount") ?? ""));
+  const partRaw = String(formData.get("paid_part") ?? "").trim();
+  const paidPart = partRaw === "" ? 0 : parseCents(partRaw);
   const categoryId = String(formData.get("category_id") ?? "");
   const trainingId = String(formData.get("training_id") ?? "");
   const currency = String(formData.get("currency") ?? "EUR").toUpperCase();
@@ -25,7 +27,15 @@ export async function createExpense(formData: FormData) {
   const vendor = String(formData.get("vendor") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();
 
-  if (amount === null || amount <= 0 || !categoryId || !incurred) {
+  const split = state === "a_payer" && paidPart !== null && paidPart > 0;
+  if (
+    amount === null ||
+    amount <= 0 ||
+    paidPart === null ||
+    (split && paidPart >= amount) ||
+    !categoryId ||
+    !incurred
+  ) {
     redirect("/depenses/nouvelle?erreur=1");
   }
 
@@ -52,19 +62,52 @@ export async function createExpense(formData: FormData) {
     redirect("/depenses/nouvelle?erreur=1");
   }
 
-  const { error } = await supabase.from("expenses").insert({
+  const base = {
     workspace_id: workspaceId,
     activity_id: activityId,
     training_id: trainingId || null,
     category_id: categoryId,
     incurred_on: incurred,
-    due_date: state === "payee" ? null : dueDate || null,
-    paid_at: state === "payee" ? paidDate || incurred : null,
     currency,
-    amount_cents: amount,
     vendor: vendor || null,
-    notes: notes || null,
-  });
+  };
+
+  let rows;
+  if (split) {
+    const group = crypto.randomUUID();
+    const note = (n: number) =>
+      `${notes ? notes + " · " : ""}Paiement en 2 fois (${n}/2)`;
+    rows = [
+      {
+        ...base,
+        amount_cents: paidPart!,
+        paid_at: paidDate || incurred,
+        due_date: null,
+        notes: note(1),
+        split_group_id: group,
+      },
+      {
+        ...base,
+        amount_cents: amount! - paidPart!,
+        paid_at: null,
+        due_date: dueDate || null,
+        notes: note(2),
+        split_group_id: group,
+      },
+    ];
+  } else {
+    rows = [
+      {
+        ...base,
+        amount_cents: amount!,
+        due_date: state === "payee" ? null : dueDate || null,
+        paid_at: state === "payee" ? paidDate || incurred : null,
+        notes: notes || null,
+      },
+    ];
+  }
+
+  const { error } = await supabase.from("expenses").insert(rows);
   if (error) {
     redirect("/depenses/nouvelle?erreur=1");
   }
