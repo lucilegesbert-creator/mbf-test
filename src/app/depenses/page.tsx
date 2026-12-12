@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatMoney } from "@/lib/labels";
 import ReceiptUploader from "@/components/receipt-uploader";
+import { getCurrentProject } from "@/lib/project";
 import { deleteExpense, markExpensePaid } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,7 @@ export default async function Depenses() {
     redirect("/login");
   }
 
+  const { current } = await getCurrentProject();
   const [{ data: expenses }, { data: categories }, { data: trainings }] =
     await Promise.all([
       supabase
@@ -35,6 +37,7 @@ export default async function Depenses() {
         .select(
           "id, workspace_id, incurred_on, due_date, paid_at, currency, amount_cents, vendor, notes, category_id, training_id, status"
         )
+                .eq("activity_id", current?.id ?? "")
         .order("incurred_on", { ascending: false }),
       supabase.from("expense_categories").select("id, label"),
       supabase.from("trainings").select("id, name"),
