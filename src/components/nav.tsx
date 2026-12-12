@@ -2,42 +2,67 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ProjectSwitcher from "./project-switcher";
 
 type Item = { href: string; label: string };
+type P = { slug: string; name: string };
 
-const items: Item[] = [
+const KA_ITEMS: Item[] = [
   { href: "/", label: "Accueil" },
   { href: "/formations", label: "Formations" },
   { href: "/eleves", label: "Élèves" },
   { href: "/depenses", label: "Dépenses" },
 ];
 
-export default function Nav() {
+const OTHER_ITEMS: Item[] = [
+  { href: "/", label: "Accueil" },
+  { href: "/depenses", label: "Dépenses" },
+];
+
+export default function Nav({
+  projects,
+  currentSlug,
+}: {
+  projects: P[];
+  currentSlug: string;
+}) {
   const pathname = usePathname();
+  const items = currentSlug === "ka-francophone" ? KA_ITEMS : OTHER_ITEMS;
+  const half = Math.ceil(items.length / 2);
+  const left = items.slice(0, half);
+  const right = items.slice(half);
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   const mobileItem = (it: Item) => (
-    <Link
-      href={it.href}
-      className={`flex h-14 items-center justify-center text-xs font-medium ${
-        isActive(it.href) ? "text-terracotta" : "text-brown-soft"
-      }`}
-    >
-      {it.label}
-    </Link>
+    <li key={it.href} className="flex-1">
+      <Link
+        href={it.href}
+        className={`flex h-14 items-center justify-center text-xs font-medium ${
+          isActive(it.href) ? "text-terracotta" : "text-brown-soft"
+        }`}
+      >
+        {it.label}
+      </Link>
+    </li>
   );
 
   return (
     <>
+      <header
+        className="fixed inset-x-0 top-0 z-20 border-b border-sand bg-beige px-4 pb-2 md:hidden"
+        style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.5rem)" }}
+      >
+        <ProjectSwitcher projects={projects} currentSlug={currentSlug} />
+      </header>
+
       <nav
         className="fixed inset-x-0 bottom-0 z-20 border-t border-sand bg-beige md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <ul className="mx-auto grid max-w-md grid-cols-5 items-center">
-          <li>{mobileItem(items[0])}</li>
-          <li>{mobileItem(items[1])}</li>
-          <li className="flex justify-center">
+        <ul className="mx-auto flex max-w-md items-center justify-around">
+          {left.map(mobileItem)}
+          <li className="flex flex-1 justify-center">
             <Link
               href="/nouvelle"
               aria-label="Nouvelle opération"
@@ -46,13 +71,15 @@ export default function Nav() {
               +
             </Link>
           </li>
-          <li>{mobileItem(items[2])}</li>
-          <li>{mobileItem(items[3])}</li>
+          {right.map(mobileItem)}
         </ul>
       </nav>
 
       <aside className="hidden border-r border-sand bg-beige p-5 md:fixed md:inset-y-0 md:left-0 md:flex md:w-56 md:flex-col">
-        <p className="mb-6 text-lg font-semibold text-brown">My Business Finance</p>
+        <p className="mb-3 text-lg font-semibold text-brown">My Business Finance</p>
+        <div className="mb-5">
+          <ProjectSwitcher projects={projects} currentSlug={currentSlug} />
+        </div>
         <Link
           href="/nouvelle"
           className="mb-6 rounded-lg bg-terracotta px-4 py-2 text-center text-sm font-medium text-cream"
