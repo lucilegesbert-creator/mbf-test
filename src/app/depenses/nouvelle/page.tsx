@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentProject } from "@/lib/project";
 import { createExpense } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -22,20 +23,26 @@ export default async function NouvelleDepense({
     redirect("/login");
   }
 
+  const { current } = await getCurrentProject();
+  const activityId = current?.id ?? "";
+
   const [{ data: categories }, { data: trainings }, { data: last }] =
     await Promise.all([
       supabase
         .from("expense_categories")
         .select("id, label")
         .eq("is_active", true)
+        .eq("activity_id", activityId)
         .order("sort_order"),
       supabase
         .from("trainings")
         .select("id, name, start_date")
+        .eq("activity_id", activityId)
         .order("start_date", { ascending: false, nullsFirst: true }),
       supabase
         .from("expenses")
         .select("training_id")
+        .eq("activity_id", activityId)
         .not("training_id", "is", null)
         .order("created_at", { ascending: false })
         .limit(1)
@@ -49,7 +56,8 @@ export default async function NouvelleDepense({
       <Link href="/depenses" className="text-sm text-brown-soft">
         ← Dépenses
       </Link>
-      <h1 className="mb-4 mt-2 text-2xl font-semibold">Nouvelle dépense</h1>
+      <h1 className="mt-2 text-2xl font-semibold">Nouvelle dépense</h1>
+      <p className="mb-4 text-sm text-brown-soft">{current?.name}</p>
 
       {erreur && (
         <p className="mb-4 rounded-lg bg-beige p-3 text-sm text-terracotta-dark">
@@ -103,21 +111,23 @@ export default async function NouvelleDepense({
           </div>
         </fieldset>
 
-        <label className="grid gap-1 text-sm">
-          Formation
-          <select
-            name="training_id"
-            defaultValue={last?.training_id ?? ""}
-            className={field}
-          >
-            <option value="">Aucune (dépense générale)</option>
-            {(trainings ?? []).map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        {(trainings ?? []).length > 0 && (
+          <label className="grid gap-1 text-sm">
+            Formation
+            <select
+              name="training_id"
+              defaultValue={last?.training_id ?? ""}
+              className={field}
+            >
+              <option value="">Aucune (dépense générale)</option>
+              {(trainings ?? []).map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <fieldset className="grid gap-2">
           <legend className="mb-1 text-sm">Paiement</legend>
@@ -174,7 +184,7 @@ export default async function NouvelleDepense({
           <input name="due_date" type="date" className={field} />
         </label>
 
-               <label className="grid gap-1 text-sm">
+        <label className="grid gap-1 text-sm">
           Dont déjà payé (si paiement en 2 fois)
           <input
             name="paid_part"
@@ -187,6 +197,7 @@ export default async function NouvelleDepense({
             reste sera à payer à l&apos;échéance.
           </span>
         </label>
+
         <label className="grid gap-1 text-sm">
           Fournisseur
           <input name="vendor" className={field} />
