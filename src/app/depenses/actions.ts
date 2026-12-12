@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { parseCents } from "@/lib/money";
+import { getCurrentProject } from "@/lib/project";
 
 export async function createExpense(formData: FormData) {
   const supabase = await createClient();
@@ -49,14 +50,10 @@ export async function createExpense(formData: FormData) {
       .maybeSingle();
     activityId = t?.activity_id ?? null;
     workspaceId = t?.workspace_id ?? null;
-  } else {
-    const { data: a } = await supabase
-      .from("activities")
-      .select("id, workspace_id")
-      .eq("slug", "ka-francophone")
-      .maybeSingle();
-    activityId = a?.id ?? null;
-    workspaceId = a?.workspace_id ?? null;
+    } else {
+    const { current } = await getCurrentProject();
+    activityId = current?.id ?? null;
+    workspaceId = current?.workspace_id ?? null;
   }
   if (!activityId || !workspaceId) {
     redirect("/depenses/nouvelle?erreur=1");
