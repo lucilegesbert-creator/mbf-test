@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProject } from "@/lib/project";
+import { syncSubscriptions } from "@/lib/subscriptions";
 import { formatDate, formatMoney } from "@/lib/labels";
 import { signOut } from "./actions";
 
@@ -79,6 +80,7 @@ export default async function Accueil({
   }
 
   const { current } = await getCurrentProject();
+  await syncSubscriptions();
   const activityId = current?.id ?? "";
   const isKa = current?.slug === "ka-francophone";
 
