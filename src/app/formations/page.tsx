@@ -16,10 +16,11 @@ export default async function Formations() {
   }
 
   const { current } = await getCurrentProject();
+
   const { data: trainings } = await supabase
     .from("trainings")
-    .eq("activity_id", current?.id ?? "")
     .select("id, name, city, country, start_date, end_date, currency, capacity, status")
+    .eq("activity_id", current?.id ?? "")
     .order("start_date", { ascending: false, nullsFirst: true });
 
   return (
