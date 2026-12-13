@@ -16,6 +16,7 @@ const KA_ITEMS: Item[] = [
 
 const OTHER_ITEMS: Item[] = [
   { href: "/", label: "Accueil" },
+  { href: "/offres", label: "Offres" },
   { href: "/depenses", label: "Dépenses" },
 ];
 
