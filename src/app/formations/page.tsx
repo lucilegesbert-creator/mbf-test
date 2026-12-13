@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentProject } from "@/lib/project";
 import { TRAINING_STATUS, formatDate } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
@@ -14,8 +15,10 @@ export default async function Formations() {
     redirect("/login");
   }
 
+  const { current } = await getCurrentProject();
   const { data: trainings } = await supabase
     .from("trainings")
+    .eq("activity_id", current?.id ?? "")
     .select("id, name, city, country, start_date, end_date, currency, capacity, status")
     .order("start_date", { ascending: false, nullsFirst: true });
 
