@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatMoney } from "@/lib/labels";
 import ReceiptUploader from "@/components/receipt-uploader";
 import { getCurrentProject } from "@/lib/project";
+import { syncSubscriptions } from "@/lib/subscriptions";
 import { deleteExpense, markExpensePaid } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,7 @@ export default async function Depenses() {
   }
 
   const { current } = await getCurrentProject();
+  await syncSubscriptions();
   const [{ data: expenses }, { data: categories }, { data: trainings }] =
     await Promise.all([
       supabase
