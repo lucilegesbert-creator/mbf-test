@@ -21,6 +21,11 @@ const OTHER_ITEMS: Item[] = [
   { href: "/abonnements", label: "Abonnements" },
 ];
 
+const PERSO_ITEMS: Item[] = [
+  { href: "/perso", label: "Solde" },
+  { href: "/perso/depenses", label: "Dépenses" },
+];
+
 export default function Nav({
   projects,
   currentSlug,
@@ -29,12 +34,20 @@ export default function Nav({
   currentSlug: string;
 }) {
   const pathname = usePathname();
-  const items = currentSlug === "ka-francophone" ? KA_ITEMS : OTHER_ITEMS;
+  const perso = currentSlug === "perso";
+  const items = perso
+    ? PERSO_ITEMS
+    : currentSlug === "ka-francophone"
+      ? KA_ITEMS
+      : OTHER_ITEMS;
+  const plusHref = perso ? "/perso/depenses/nouvelle" : "/nouvelle";
   const half = Math.ceil(items.length / 2);
   const left = items.slice(0, half);
   const right = items.slice(half);
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    href === "/" || href === "/perso"
+      ? pathname === href
+      : pathname.startsWith(href);
 
   const mobileItem = (it: Item) => (
     <li key={it.href} className="flex-1">
@@ -66,7 +79,7 @@ export default function Nav({
           {left.map(mobileItem)}
           <li className="flex flex-1 justify-center">
             <Link
-              href="/nouvelle"
+              href={plusHref}
               aria-label="Nouvelle opération"
               className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-terracotta text-3xl text-cream shadow"
             >
@@ -83,10 +96,10 @@ export default function Nav({
           <ProjectSwitcher projects={projects} currentSlug={currentSlug} />
         </div>
         <Link
-          href="/nouvelle"
+          href={plusHref}
           className="mb-6 rounded-lg bg-terracotta px-4 py-2 text-center text-sm font-medium text-cream"
         >
-          + Nouvelle opération
+          {perso ? "+ Nouvelle dépense" : "+ Nouvelle opération"}
         </Link>
         <ul className="grid gap-1">
           {items.map((it) => (
