@@ -17,5 +17,5 @@ export async function setProject(formData: FormData) {
     });
   }
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(slug === "perso" ? "/perso" : "/");
 }
