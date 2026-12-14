@@ -23,6 +23,7 @@ const OTHER_ITEMS: Item[] = [
 
 const PERSO_ITEMS: Item[] = [
   { href: "/perso", label: "Solde" },
+  { href: "/perso/virements", label: "Virements" },
   { href: "/perso/depenses", label: "Dépenses" },
 ];
 
