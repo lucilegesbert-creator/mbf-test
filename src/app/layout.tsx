@@ -25,6 +25,8 @@ export default async function RootLayout({
   let signedIn = false;
   let projects: Project[] = [];
   let current: Project | null = null;
+  let isOwner = false;
+  let isPersonal = false;
   try {
     const supabase = await createClient();
     const {
@@ -35,9 +37,16 @@ export default async function RootLayout({
       const r = await getCurrentProject();
       projects = r.projects;
       current = r.current;
+      isOwner = r.isOwner;
+      isPersonal = r.isPersonal;
     }
   } catch {
     signedIn = false;
+  }
+
+  const switcher = projects.map((p) => ({ slug: p.slug, name: p.name }));
+  if (isOwner) {
+    switcher.push({ slug: "perso", name: "Perso (privé)" });
   }
 
   return (
@@ -45,8 +54,8 @@ export default async function RootLayout({
       <body className="min-h-screen bg-cream text-brown">
         {signedIn && (
           <Nav
-            projects={projects.map((p) => ({ slug: p.slug, name: p.name }))}
-            currentSlug={current?.slug ?? "ka-francophone"}
+            projects={switcher}
+            currentSlug={isPersonal ? "perso" : (current?.slug ?? "ka-francophone")}
           />
         )}
         <div
