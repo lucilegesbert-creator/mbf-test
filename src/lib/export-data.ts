@@ -7,6 +7,7 @@ import { euros, type Cell } from "@/lib/csv";
 type Db = Awaited<ReturnType<typeof createClient>>;
 type Row = Record<string, any>;
 type Out = { filename: string; headers: string[]; rows: Cell[][] };
+type MaybeOut = Out | null;
 
 const INST: Record<string, string> = {
   a_venir: "À venir",
@@ -77,14 +78,14 @@ function who(r: Refs, enrollmentId: string): Cell[] {
 }
 
 (
-  type: string,
+  kind: string,
   db: Db,
   isOwner: boolean
-): Promise<Out | null> {
+): Promise<MaybeOut> {
   const stamp = new Date().toISOString().slice(0, 10);
   const file = (n: string) => `mbf-${n}-${stamp}.csv`;
 
-  switch (type) {
+  switch (kind) {
     case "formations": {
       const r = await refs(db);
       const rows = await all(
