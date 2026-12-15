@@ -375,6 +375,11 @@ export default async function Accueil({
         </section>
       )}
 
+            <p className="mt-8 text-sm">
+        <Link href="/export" className="font-medium text-terracotta">
+          Exporter mes données (CSV)
+        </Link>
+      </p>
       <form action={signOut} className="mt-8">
         <button
           type="submit"
