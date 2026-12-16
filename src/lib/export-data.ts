@@ -77,7 +77,7 @@ function who(r: Refs, enrollmentId: string): Cell[] {
   ];
 }
 
-(
+export async function buildExport(
   kind: string,
   db: Db,
   isOwner: boolean
